@@ -101,6 +101,7 @@ description: Android/Kotlin 模块架构强制规范。新增、维护或重构 
 - 依赖注入注册、工厂绑定、模块初始化注册统一放 `di/`。
 - 模块路由注册、Router 表、路由到页面/服务的绑定也统一放 `di/`，不要放在 `api/`、`presentation/` 或包根目录。
 - `api/` 只放 Retrofit ApiService，不放路由协议、Facade、Provider 或业务入口；具体注册和实现绑定由 `di/` 负责。
+- 同一能力存在多套实现（如按变体切换播放器）或需要 SPI、路由契约设计时，先读 `aaaaa-xxf-macro-design`，不要在模块内自行造第二套入口。
 
 ### 强制路由导航
 

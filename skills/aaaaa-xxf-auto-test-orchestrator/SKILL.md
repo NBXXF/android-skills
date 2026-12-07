@@ -10,9 +10,10 @@ description: 发现并执行 Android 项目当前改动最相关的 Gradle 验�
 ## 默认行为
 
 1. 读取受影响 library skill 的 Verification 与 Related Demo / Sample Modules。
-2. 优先运行最小相关命令，不直接全量构建。
-3. 失败时定位第一个有效失败，区分当前改动、历史问题和环境问题。
-4. 修复或收敛后重新运行同一最小范围。
+2. 改动涉及多实现、变体、SPI、路由契约、组件复用或模块拆分时，先跑宏观设计门禁 `bash <skill>/scripts/macro-design-check.sh --root . --changed-only`（`aaaaa-xxf-macro-design`）；有 error 先修结构，不要用 Gradle 绿灯掩盖结构问题。
+3. 优先运行最小相关命令，不直接全量构建。
+4. 失败时定位第一个有效失败，区分当前改动、历史问题和环境问题。
+5. 修复或收敛后重新运行同一最小范围。
 
 ## 命令选择
 

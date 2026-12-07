@@ -18,17 +18,18 @@ description: 处理 Android 项目中的通用编码任务交付流程。用于 
 1. 读受影响可发布 library 模块对应的 `xxf-*` 模块 skill，定位路径、发布脚本、依赖边界、关联 demo 和验证入口。
 2. 如果改动涉及 Android UI 技术选型、新页面架构、Compose/XML/Fragment/Activity 取舍，先读 `aaaaa-xxf-ui-technology-selection`。
 3. 读 `aaaaa-xxf-language-selection`，新增源码默认使用 Kotlin；维护触达 Java 时优先直接转换为 `.kt` 文件。
-4. 读 `aaaaa-xxf-coding-style`、`aaaaa-xxf-coding-arch` 与 `aaaaa-xxf-comment-guidelines`，按本仓库 Kotlin/XML/Gradle 约束实现最小改动，并在源码改动中同步补齐必要中文注释。
-5. 涉及 Activity/Fragment/View/ViewModel/Adapter 等类型声明时，读 `aaaaa-xxf-class-declaration-guidelines`。
-6. 涉及 VO/DTO/PO/DO/BO/Entity/Query/Command 等领域模型命名时，读 `aaaaa-xxf-model-naming-guidelines`。
-7. 需要判断测试范围时读 `aaaaa-xxf-test-strategy`；需要补测时读 `aaaaa-xxf-unit-test-writer`。
-8. 完成修改后进入 `aaaaa-xxf-auto-test-orchestrator`，运行最小相关 Gradle 验证。
-9. 改动涉及可发布 Android Maven Library/AAR（含应用了 `publish_maven.gradle` 的模块）、`BuildConfig`、`buildFeatures`、`maven-publish`、发布脚本/POM、Maven 坐标或版本、发布 variant、调试/环境开关或宿主初始化配置时，必须读 `aaaaa-xxf-maven-library-release-guard`，完成 release 变体与 AAR 字节码门禁，并按其"职责收尾与强制确认"一节用 AskUserQuestion 让用户主动确认是否做到位。
-10. 改动跨模块、触及公共 API、生命周期、线程、权限、存储、网络、图片、发布配置时，读 `aaaaa-xxf-code-reviewer` 和 `aaaaa-xxf-risk-gate`。
-11. 改动涉及 app、工程内 library 或可发布 Maven library，且新增或修改反射、注解、泛型解析、序列化、ServiceLoader/JNI、按名称访问、依赖、混淆或发布配置时，必须读 `aaaaa-xxf-code-shrinking-guard` 并完成对应 app rules/consumer rules、release 产物和 minify 门禁，不得因用户未提混淆或模块不发布 Maven 而跳过。
-12. 根据 Figma/Figama、MasterGo、蓝湖、摹客、截图或设计稿实现/修复 UI 时，读 `aaaaa-xxf-ui-design-alignment`；**写入集合只能等于本次点名的属性**，贴新设计图改已有组件前，先检索 `<module>/docs/vibe-coding-clarify/`（含历史 `ui-adjudications/` 与模块根目录同名文件，**不能因路径不同当成无记录**）与代码里的 `来源：` / `覆盖：` / `对齐：` / `ADJ-` 注释，并先输出改动清单。命中 bug/产品覆盖时按该 skill 的 `references/source-conflict-adjudication.md` 判定，不得默认按设计稿回改，也不得默认保留现状；交付说明必须分“改了 / 按裁决保留 / 差异未处理 / 待裁决”四类。业务规则（需求文档 / 接口行为 / bug 单 / 产品口述互相冲突）走同一文件的附录 B：命中 `规则覆盖` 或 `口径澄清` 时同样先登记再改，条目用 `RULE-` ID，验收必须给单测/用例。
-13. 改动触及 UI 渲染、列表、图片、启动、主线程、下载/网络热路径时，读 `aaaaa-xxf-android-performance-gate`。
-14. 方案不确定、结论冲突、技术选型分歧、业务规则无法从代码事实推导，或用户目标与架构/发布/兼容约束冲突时，读 `aaaaa-xxf-clarify-question`，先让用户抉择，并把决策记录到对应模块的 `docs/vibe-coding-clarify/vibe-coding-clarify.md`。
+4. 改动涉及同一能力的多套实现、变体切换、SPI/Provider、路由契约设计（新增 URI 契约或同一 URI 的多变体绑定）、组件跨模块下沉、模板化落点或模块拆分时，先读 `aaaaa-xxf-macro-design`：先定契约与绑定，再写实现；发现已有平行第二套实现、`when(引擎)` 分支扩散、复制文件改两行、反射跳转时同样先读它。普通页面跳转、模块内复用按 `aaaaa-xxf-coding-arch` 处理即可，不必读本 skill。
+5. 读 `aaaaa-xxf-coding-style`、`aaaaa-xxf-coding-arch` 与 `aaaaa-xxf-comment-guidelines`，按本仓库 Kotlin/XML/Gradle 约束实现最小改动，并在源码改动中同步补齐必要中文注释。
+6. 涉及 Activity/Fragment/View/ViewModel/Adapter 等类型声明时，读 `aaaaa-xxf-class-declaration-guidelines`。
+7. 涉及 VO/DTO/PO/DO/BO/Entity/Query/Command 等领域模型命名时，读 `aaaaa-xxf-model-naming-guidelines`。
+8. 需要判断测试范围时读 `aaaaa-xxf-test-strategy`；需要补测时读 `aaaaa-xxf-unit-test-writer`。
+9. 完成修改后进入 `aaaaa-xxf-auto-test-orchestrator`，运行最小相关 Gradle 验证。
+10. 改动涉及可发布 Android Maven Library/AAR（含应用了 `publish_maven.gradle` 的模块）、`BuildConfig`、`buildFeatures`、`maven-publish`、发布脚本/POM、Maven 坐标或版本、发布 variant、调试/环境开关或宿主初始化配置时，必须读 `aaaaa-xxf-maven-library-release-guard`，完成 release 变体与 AAR 字节码门禁，并按其"职责收尾与强制确认"一节用 AskUserQuestion 让用户主动确认是否做到位。
+11. 改动跨模块、触及公共 API、生命周期、线程、权限、存储、网络、图片、发布配置时，读 `aaaaa-xxf-code-reviewer` 和 `aaaaa-xxf-risk-gate`。
+12. 改动涉及 app、工程内 library 或可发布 Maven library，且新增或修改反射、注解、泛型解析、序列化、ServiceLoader/JNI、按名称访问、依赖、混淆或发布配置时，必须读 `aaaaa-xxf-code-shrinking-guard` 并完成对应 app rules/consumer rules、release 产物和 minify 门禁，不得因用户未提混淆或模块不发布 Maven 而跳过。
+13. 根据 Figma/Figama、MasterGo、蓝湖、摹客、截图或设计稿实现/修复 UI 时，读 `aaaaa-xxf-ui-design-alignment`；**写入集合只能等于本次点名的属性**，贴新设计图改已有组件前，先检索 `<module>/docs/vibe-coding-clarify/`（含历史 `ui-adjudications/` 与模块根目录同名文件，**不能因路径不同当成无记录**）与代码里的 `来源：` / `覆盖：` / `对齐：` / `ADJ-` 注释，并先输出改动清单。命中 bug/产品覆盖时按该 skill 的 `references/source-conflict-adjudication.md` 判定，不得默认按设计稿回改，也不得默认保留现状；交付说明必须分“改了 / 按裁决保留 / 差异未处理 / 待裁决”四类。业务规则（需求文档 / 接口行为 / bug 单 / 产品口述互相冲突）走同一文件的附录 B：命中 `规则覆盖` 或 `口径澄清` 时同样先登记再改，条目用 `RULE-` ID，验收必须给单测/用例。
+14. 改动触及 UI 渲染、列表、图片、启动、主线程、下载/网络热路径时，读 `aaaaa-xxf-android-performance-gate`。
+15. 方案不确定、结论冲突、技术选型分歧、业务规则无法从代码事实推导，或用户目标与架构/发布/兼容约束冲突时，读 `aaaaa-xxf-clarify-question`，先让用户抉择，并把决策记录到对应模块的 `docs/vibe-coding-clarify/vibe-coding-clarify.md`。
 
 ## 验证优先级
 
