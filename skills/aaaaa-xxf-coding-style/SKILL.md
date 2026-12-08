@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-coding-style
-description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
+description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
@@ -16,6 +16,56 @@ description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 K
 - Android 生命周期对象不要泄漏 `Activity`/`Fragment`/`View`；异步回调必须考虑销毁态。
 - UI、权限、文件、相机、图片、下载、网络相关改动必须考虑 Android 版本差异和运行时权限。
 - 不把业务 demo 代码反向塞进基础库；demo/sample 只验证用法。
+
+## 参数校验与错误信号（强制）
+
+### 适用范围
+
+- 新增、修改或审查公共方法/API 时必须执行本节；SDK、Maven 库、lib 库等对外发布的库 API 一律从严，不适用豁免。
+- 目标：让使用者在编译期、运行期或结果层任一环节都能明显感知参数问题与错误，禁止把非法参数静默演化成错误行为。
+
+### 参数校验（强制）
+
+- 对外 API 必须做参数校验：Kotlin 优先使用 `require` / `requireNotNull`（参数前置条件）、`check` / `checkNotNull`（状态前置条件）等顶层函数 fail-fast，失败立即抛出带明确信息的 `IllegalArgumentException` / `IllegalStateException`。
+- 校验时机必须最早化：参数校验放在方法体第一件事；类不变量在 `init` 块中校验（构造期 fail-fast），不得等首次使用才暴露；多个校验先参数后状态。
+- 校验信息必须可定位：写清参数名、非法值和期望条件，如 `require(count > 0) { "count 必须 > 0，实际为 $count" }`；禁止空 message。
+- 能用类型系统表达的约束不留给运行期：非空用 `String` 而非 `String?`、范围/合法性优先用 value class、enum 或 sealed 类型约束。
+- 公共 API 的 KDoc 必须声明参数约束与 `@throws`，让调用方在阅读签名时就能感知问题。
+- 库对外抛出的异常必须语义明确：优先使用 Kotlin 标准前置条件异常或库自身定义的异常类型（必要时提供库级异常基类），禁止抛裸 `RuntimeException`、`Exception` 或把底层实现异常直接透传给调用方。
+- 不得只靠 `if (x != null)` 内部悄悄修正参数；修复必须伴随显式文档或日志信号，不得静默吞掉。
+
+### 错误表达（强制，三选一必须落地）
+
+对外 API 遇到无法 fail-fast 前置、可能运行期失败的场景时，必须三选一：
+
+1. **明确兜底值或状态**：提供安全默认值或可观测的状态字段，且必须在 KDoc 中明确声明“什么情况下返回兜底值”。
+2. **明确的错误状态包装**：返回值用 `Result<T>` 或自定义 sealed 结果类型（如 `Success/Failure`）显式包装错误，禁止用 `null`、空集合、`-1`、`false` 等隐晦值掩盖失败。
+3. **异步 API 优先用 Flow**：挂起/流式 API 优先返回 `Flow<T>`，让错误作为信号显式传播（`throw` 进入 flow 错误流，由调用方 `catch` 处理）；不得只打日志后返回默认值。
+
+### Flow / 挂起函数补充规则（强制）
+
+- **参数校验必须在调用时立即执行**：返回 `Flow` 的函数，其参数校验要在函数体（构建 flow 之前）完成；禁止把校验逻辑延迟到 `collect` 时才触发，导致调用方拿到 Flow 却察觉不到参数已非法。
+- **不得吞掉 `CancellationException`**：挂起函数和 `Flow` 内部 catch 异常时必须重新抛出 `CancellationException`，否则会破坏协程取消信号；通用 `catch (e: Exception)` 必须先排除取消异常再处理业务错误。
+- 库返回的 `Flow` 默认为冷流语义时，不得在库内提前 `catch` 隐藏错误；需要降级时用 `catch` + 显式兜底发射值并在 KDoc 声明。
+
+### 兼容性约束（强制）
+
+- 给已发布库的既有 API **新增参数校验属于行为变更**：原本被静默容忍的非法参数会开始抛异常，必须评估全部调用方影响，必要时走弃用与迁移流程；不得只因为“补校验是好事”就无预警收紧。
+- 新增校验与错误包装不得破坏既有源码/二进制兼容要求（见上文“公共库 API 保持二进制和源码兼容”条款），破坏性收紧必须同步检查调用方、demo 和聚合 `libs`。
+
+### 禁止事项
+
+- 禁止空 `catch` 或 catch 后只打日志、吞异常、返回兜底值掩盖参数或运行错误，导致使用者无感知。
+- 禁止对外 API 用 `!!` 或静默 `?:` 把非法参数“悄悄修正”成看似正常的输出。
+- 禁止错误只体现在日志里：错误必须能通过异常、返回值状态包装或 Flow 信号三者之一被调用方感知。
+- 禁止库 API 返回 `Unit` 且把失败完全藏在回调内部而不提供错误回调/状态通道。
+- 禁止 catch `Exception` 时连 `CancellationException` 一起吞掉（破坏协程取消）；禁止在 `Flow` 的 `catch`/库内处理中把错误转换成静默默认行为而不留任何信号。
+
+### 执行与验证
+
+1. 交付前自查本次触达的公共 API：每个可能失败的入口都能对应到“fail-fast 校验 / 兜底+文档 / 状态包装 / Flow 错误流”之一，缺失即视为未完成。
+2. 公共 API 的参数边界与错误路径必须有单测覆盖：非法参数抛出预期异常、错误路径产生预期状态包装或 Flow 错误信号；按 `aaaaa-xxf-unit-test-writer` / `aaaaa-xxf-test-strategy` 执行。
+3. 审查场景中发现无参数校验、错误被静默吞掉或吞掉 `CancellationException` 的对外 API，按交付阻断项处理，要求补齐后才能通过。
 
 ## 日志规范（强制）
 
