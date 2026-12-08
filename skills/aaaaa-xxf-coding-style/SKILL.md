@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-coding-style
-description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
+description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；编写或审查 Kotlin 调用点时按命名参数规则执行（实参 ≥ 3 或同类型相邻必须命名）；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
@@ -12,6 +12,9 @@ description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 K
 - 优先遵循当前文件风格，不做无关格式化。
 - 新增源码和触达 Java 维护时，先按 `aaaaa-xxf-language-selection` 执行：默认使用 Kotlin，必要时把触达 Java 类型转换为 `.kt`。
 - 公共库 API 保持二进制和源码兼容；必须改签名时同步检查调用方、demo 和聚合 `libs`。
+- 调用 Kotlin 函数/构造器时，实参 ≥ 3 个必须使用命名参数：`funa(a = x, b = y, c = z)`，防止参数错位和签名变更后静默传错位置；实参 < 3 但存在同类型相邻参数（两个 Boolean、两个 Int 等，错位不报错只出 bug）时也必须命名。
+- 命名参数例外：Kotlin 调 Java 方法不支持命名参数，此时改用具名局部变量承接实参并在调用处保持一行一个；DSL/builder 链式调用、单参数函数、`operator`/`infix` 函数不强制；尾随 lambda 写在命名实参列表之后（`funa(a = x) { … }`），不受影响。
+- 命名不应掩盖坏签名：**未发布或内部新增**的 API 若靠命名参数才能读明白，优先改签名（默认值、参数对象）。注意与上方二进制兼容条款联动：给已发布库的既有函数补默认值会改变 JVM 签名（旧编译产物调用直接 `NoSuchMethodError`），必须加 `@JvmOverloads` 并评估调用方；引入参数对象属破坏性签名变更，走弃用迁移流程，不得顺手改。
 - Kotlin 目标为 JVM 1.8；不要引入需要更高语言级别或更高 minSdk 的 API。
 - Android 生命周期对象不要泄漏 `Activity`/`Fragment`/`View`；异步回调必须考虑销毁态。
 - UI、权限、文件、相机、图片、下载、网络相关改动必须考虑 Android 版本差异和运行时权限。
