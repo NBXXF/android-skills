@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-coding-style
-description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；编写或审查 Kotlin 调用点时按命名参数规则执行（实参 ≥ 3 或同类型相邻必须命名）；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
+description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增模块或新增资源时必须声明模块资源前缀 `resourcePrefix`（平行互斥模块保持一致）；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；编写或审查 Kotlin 调用点时按命名参数规则执行（实参 ≥ 3 或同类型相邻必须命名）；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
@@ -150,6 +150,30 @@ rg -n -g '*.kt' -g '*.java' \
 - 修改资源名时检查所有引用、Manifest、style、layout、drawable、mipmap。
 - 公共库资源命名保持模块前缀或明确语义，避免和宿主 app 冲突。
 - UI 资源改动需要至少 assemble 对应模块或 demo。
+
+### 模块资源前缀（强制）
+
+带资源的 library 模块在 `android {}` 里声明 `resourcePrefix`，让资源名带模块前缀：合并进宿主后所有模块共享同一个资源命名空间，没有前缀容易同名互相覆盖，也不好区分来源。
+
+```kotlin
+android {
+    resourcePrefix = "settings_"   // 用模块简写名：小写 + 下划线结尾
+}
+```
+
+1. 前缀用**模块简写名**（如 `settings_`、`withdraw_`），不要用完整模块路径；同一次拆分里的模块各取自己的简写。
+2. `resourcePrefix` 不会给已有资源改名，只负责检查：lint 的 `ResourceName` 检查是 fatal 级（AGP 8.2 的 lint 32.1.1 核实），release 构建默认执行的 `lintVitalRelease` 遇到不带前缀的资源会直接失败（debug 不跑）。给已有模块补前缀时，要一次性把模块内全部资源名改到位。
+3. **平行方案要保持一致**：A / B 两个模块平行互斥、靠相同的资源 key 对齐时，两者的 `resourcePrefix` 必须相同（取它们共同的那部分简写），不能各用各的模块名，否则必然有一边的资源名不合规。声明处必须加注释写明原因，避免后人当成笔误"修正"：
+
+    ```kotlin
+    android {
+        // 与 :settings-brand-ui-cocos-reels 平行互斥：两边资源 key 必须一致，
+        // resourcePrefix 故意保持相同，不要改成各自的模块名。
+        resourcePrefix = "settings_"
+    }
+    ```
+
+4. 验证：新增或修改前缀后至少跑 `./gradlew :<module>:lintDebug`，确认没有 `ResourceName` 报告。
 
 ## Gradle
 

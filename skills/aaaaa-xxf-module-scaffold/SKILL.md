@@ -151,7 +151,7 @@ val aServiceProvider: AServiceProvider
    - `minSdkVersion project.MIN_SDK_VERSION.toInteger()`
    - `targetSdkVersion project.TARGET_SDK_VERSION.toInteger()`
    - JVM target 1.8
-3. 设置唯一 `namespace`。
+3. 设置唯一 `namespace`；模块带资源时同时声明 `resourcePrefix`（用模块简写名，平行互斥的模块保持一致并加注释，见 `aaaaa-xxf-coding-style`「模块资源前缀」）。
 4. 发布库补齐 `ext` 发布字段并按层级 `apply from: '../publish_maven.gradle'`。
 5. 如属于核心聚合能力，同步 `libs/build.gradle`。
 6. 加 demo/sample 时放在模块下或 `optional` 对应目录，demo 不发布。
