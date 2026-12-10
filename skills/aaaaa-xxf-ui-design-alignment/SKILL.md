@@ -152,7 +152,7 @@ UI 属性可能来自设计稿，也可能来自 bug 单、产品口述、聊天
 
 | 位置 | 是否必须 |
 | --- | --- |
-| Activity / Fragment 的 `setContent {}` 根、主题（如 `OverseaReelsTheme`） | 必须 |
+| Activity / Fragment 的 `setContent {}` 根、主题（如 `XxxTheme`） | 必须 |
 | 每个 `Dialog` / `AlertDialog` / `DialogFragment` 的内容 | 必须 |
 | 每个 `Popup` / `DropdownMenu` / `ModalBottomSheet` 的内容 | 必须 |
 | 手动 addView 到 window 的 `ComposeView` | 必须 |

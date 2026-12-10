@@ -153,27 +153,53 @@ rg -n -g '*.kt' -g '*.java' \
 
 ### 模块资源前缀（强制）
 
-带资源的 library 模块在 `android {}` 里声明 `resourcePrefix`，让资源名带模块前缀：合并进宿主后所有模块共享同一个资源命名空间，没有前缀容易同名互相覆盖，也不好区分来源。
+#### 适用范围
 
-```kotlin
-android {
-    resourcePrefix = "settings_"   // 用模块简写名：小写 + 下划线结尾
-}
-```
+- 新增 library 模块、给模块新增资源、给已有模块补资源前缀时执行；宿主 app 模块不强制。
+- 覆盖模块内全部资源条目：strings / plurals / arrays / drawable / layout / color / dimen / style / attr 等。
 
-1. 前缀用**模块简写名**（如 `settings_`、`withdraw_`），不要用完整模块路径；同一次拆分里的模块各取自己的简写。
-2. `resourcePrefix` 不会给已有资源改名，只负责检查：lint 的 `ResourceName` 检查是 fatal 级（AGP 8.2 的 lint 32.1.1 核实），release 构建默认执行的 `lintVitalRelease` 遇到不带前缀的资源会直接失败（debug 不跑）。给已有模块补前缀时，要一次性把模块内全部资源名改到位。
-3. **平行方案要保持一致**：A / B 两个模块平行互斥、靠相同的资源 key 对齐时，两者的 `resourcePrefix` 必须相同（取它们共同的那部分简写），不能各用各的模块名，否则必然有一边的资源名不合规。声明处必须加注释写明原因，避免后人当成笔误"修正"：
+#### 规则（强制）
+
+| What | Why | How |
+| --- | --- | --- |
+| library 模块声明 `android { resourcePrefix = "xxx_" }` | 合并进宿主后所有模块共享同一个资源命名空间，没有前缀容易同名互相覆盖，也难区分来源 | 前缀用模块简写名：小写 + 下划线结尾 |
+| 新增资源名一律带前缀 | lint 的 `ResourceName` 是 fatal 级，命中即构建失败 | 新增资源后跑 `:<module>:lintDebug` |
+| 平行互斥模块用同一个前缀 | 两边靠相同资源 key 对齐，前缀不同必然有一边不合规 | 取两者共同的简写，并在声明处加注释说明 |
+
+1. 前缀取**模块简写名**，不要用完整模块路径，也不要造只有自己看得懂的缩写（如 `mp_`）：
+   - 单个模块：用它的简写（如 `xxx_`）。
+   - 同一业务域拆出的一组模块（`xxx-provider` / `xxx-biz` / `xxx-ui`）：统一用它们**共同的域简写**（如 `xxx_`），再接业务语义（`xxx_foo_title`）。
+2. `resourcePrefix` 不会给已有资源改名，只负责检查；只查资源条目名，values 的文件名不在检查范围。
+3. **平行方案要保持一致**：A / B 两个模块平行互斥、靠相同的资源 key 对齐时，两者的 `resourcePrefix` 必须相同，一方独有的资源也沿用同一个前缀；声明处必须加注释写明原因，避免后人当成笔误"修正"：
 
     ```kotlin
     android {
-        // 与 :settings-brand-ui-cocos-reels 平行互斥：两边资源 key 必须一致，
+        // 与 :xxx-ui-b 平行互斥：两边资源 key 必须一致，
         // resourcePrefix 故意保持相同，不要改成各自的模块名。
-        resourcePrefix = "settings_"
+        resourcePrefix = "xxx_"
     }
     ```
 
-4. 验证：新增或修改前缀后至少跑 `./gradlew :<module>:lintDebug`，确认没有 `ResourceName` 报告。
+#### 禁止事项
+
+- 禁止只加 `resourcePrefix` 而不改存量资源名：`ResourceName` 是 fatal 级（AGP 8.2 的 lint 32.1.1 核实，`lintDebug` 与 release 默认执行的 `lintVitalRelease` 命中都会失败），会直接挡住构建。
+- 禁止平行模块各用各的前缀。
+- 禁止改到不属于自己的同名资源：宿主或别的模块可能有同名 key，改名前先全仓 grep 确认归属。
+
+#### 执行与验证（给已有模块补前缀）
+
+1. 盘点模块内全部资源：values 的键 + 文件型资源（drawable / layout 等）。
+2. 全仓 grep 引用：`R.string.xxx`、带别名的 `CommonR.string.xxx`、Manifest 的 `@string/xxx`、XML 内的 `@drawable/xxx`。
+3. 改名：文件型资源用 `git mv` 保留历史，同步改第 2 步找到的全部引用。
+4. 加 `resourcePrefix`，平行模块按规则第 3 条写注释。
+5. 验证：
+
+    ```bash
+    ./gradlew :<module>:assembleDebug :<module>:lintDebug
+    grep -c 'id="ResourceName"' <module>/build/reports/lint-results-debug.xml
+    ```
+
+    结果必须为 0；拿不准门禁是否生效时，临时放一个不带前缀的资源确认 lint 会报，再删除。
 
 ## Gradle
 
