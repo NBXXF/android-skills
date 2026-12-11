@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-delivery-loop
-description: 处理 Android 项目中的通用编码任务交付流程。用于 bugfix、功能开发、重构、回归修复等日常 coding 请求；负责自动串起模块 skill、补测、Gradle 验证、代码审查与风险门禁。
+description: 处理 Android 项目中的通用编码任务交付流程。用于 bugfix、功能开发、重构、回归修复等日常 coding 请求；负责自动串起模块 skill、补测、Gradle 验证、代码审查与风险门禁。 涉及 UI 文本时前置路由 AutoFitText 适配，不依赖设计链接或用户报告溢出。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
@@ -30,6 +30,10 @@ description: 处理 Android 项目中的通用编码任务交付流程。用于 
 13. 根据 Figma/Figama、MasterGo、蓝湖、摹客、截图或设计稿实现/修复 UI 时，读 `aaaaa-xxf-ui-design-alignment`；**写入集合只能等于本次点名的属性**，贴新设计图改已有组件前，先检索 `<module>/docs/vibe-coding-clarify/`（含历史 `ui-adjudications/` 与模块根目录同名文件，**不能因路径不同当成无记录**）与代码里的 `来源：` / `覆盖：` / `对齐：` / `ADJ-` 注释，并先输出改动清单。命中 bug/产品覆盖时按该 skill 的 `references/source-conflict-adjudication.md` 判定，不得默认按设计稿回改，也不得默认保留现状；交付说明必须分“改了 / 按裁决保留 / 差异未处理 / 待裁决”四类。业务规则（需求文档 / 接口行为 / bug 单 / 产品口述互相冲突）走同一文件的附录 B：命中 `规则覆盖` 或 `口径澄清` 时同样先登记再改，条目用 `RULE-` ID，验收必须给单测/用例。
 14. 改动触及 UI 渲染、列表、图片、启动、主线程、下载/网络热路径时，读 `aaaaa-xxf-android-performance-gate`。
 15. 方案不确定、结论冲突、技术选型分歧、业务规则无法从代码事实推导，或用户目标与架构/发布/兼容约束冲突时，读 `aaaaa-xxf-clarify-question`，先让用户抉择，并把决策记录到对应模块的 `docs/vibe-coding-clarify/vibe-coding-clarify.md`。
+
+## UI 文字适配的前置路由
+
+只要任务新增、修改或抽取 UI 文本（包括无设计链接的局部修复、金额列表、标题、网格选项），编码前就读取 `../aaaaa-xxf-ui-design-alignment/references/text-fit-policy.md`，不等到第 13 步对稿或最终 review 才检查。单行语义且稿未体现多行时默认 AutoFitText，并给相邻控件占位；只在该决策文件定义的冲突处询问。
 
 ## 验证优先级
 

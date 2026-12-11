@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-ui-technology-selection
-description: Android UI technology selection and default implementation guidance. Use when choosing or changing the UI stack for Android screens. Default to multi-Activity apps with Activity-hosted Jetpack Compose screens, and use XML/View only for hard constraints.
+description: Android UI technology selection and default implementation guidance. Use when choosing or changing the UI stack for Android screens. Default to multi-Activity apps with Activity-hosted Jetpack Compose screens, and use XML/View only for hard constraints.  Includes proactive single-line display text selection with AutoFitText.
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
@@ -42,6 +42,10 @@ If XML/View is kept, explain why Compose was not used and what the boundary is.
 4. Do not choose Fragment as the default container for new UI.
 5. Do not add DataBinding or ViewBinding for a new Compose-first path.
 6. If the project already has Compose Navigation, follow it; otherwise use a thin Activity host with direct Compose content.
+
+## Text component selection
+
+Before implementing display text, read `../aaaaa-xxf-ui-design-alignment/references/text-fit-policy.md`. For single-line titles, readouts, labels and grid options without a multiline requirement, reuse the available AutoFitText by default and constrain it to the space left by adjacent controls. Do not wait for an overflow report; retain multiline prose and editable input semantics.
 
 ## Implementation Checklist
 

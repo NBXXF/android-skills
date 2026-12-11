@@ -7,6 +7,10 @@ description: Android 国际化字符串门禁。涉及用户可见日期或时�
 
 # Android 文案国际化
 
+## 文案与承载布局联查
+
+修改文案且触达其 UI 承载时，按 `../aaaaa-xxf-ui-design-alignment/references/text-fit-policy.md` 检查长译文、货币/单位/数字分组和字体缩放。单行标题、按钮、金额、手机号及网格选项默认复用现有 AutoFitText，先为图标与操作预留空间；只改资源时报告已发现的布局风险，不擅自扩大范围。不能截断或改写翻译来伪装适配通过。
+
 ## 总原则
 
 - 不新增用户可见硬编码文案；发现既有硬编码显示文案时，默认主动迁移到 `res/values/strings.xml`。

@@ -1,11 +1,15 @@
 ---
 name: aaaaa-xxf-coding-style
-description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增模块或新增资源时必须声明模块资源前缀 `resourcePrefix`（平行互斥模块保持一致）；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；编写或审查 Kotlin 调用点时按命名参数规则执行（实参 ≥ 3 或同类型相邻必须命名）；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。
+description: Android 项目的 Android/Kotlin/XML/Gradle 编码规范。修改 Kotlin、资源、Manifest、Gradle 或发布配置时必须遵守；新增模块或新增资源时必须声明模块资源前缀 `resourcePrefix`（平行互斥模块保持一致）；新增、修改或审查公共方法/API（尤其是 SDK/Maven 库/lib 库对外 API）时必须执行参数校验与错误信号规范；编写或审查 Kotlin 调用点时按命名参数规则执行（实参 ≥ 3 或同类型相邻必须命名）；新增、修改或审查业务日志时强制使用 com.xxf.log 的六个 lambda 扩展 API，禁止其他日志入口；语言选择先按 aaaaa-xxf-language-selection 执行。 UI 单行标题、读数、标签及网格文案默认识别 AutoFitText 并约束相邻操作让位。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
 
 # Android 编码规范
+
+## UI 文本选型（自动触发）
+
+新增、修改或抽取 Compose UI 文本前，读取 `../aaaaa-xxf-ui-design-alignment/references/text-fit-policy.md`。设计未体现多行且属于标题、金额/数量/时间、只读手机号/账号、按钮/标签、格子/网格选项等单行语义，默认用现有 AutoFitText；不要等用户指出溢出。不以 `Text(maxLines = 1, overflow = Ellipsis)` 代替缩字和相邻控件让位。明确多行、正文、输入内容、禁止缩字按统一决策处理；依赖不可用或产品降级有冲突时再询问。
 
 ## Kotlin
 
