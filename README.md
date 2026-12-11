@@ -110,6 +110,28 @@ For normal Android coding work, read `aaaaa-xxf-delivery-loop` first. Then load 
 
 Project repositories can still keep their own module skills. Use this repository for shared Android process rules, and use project-local skills for concrete module or library details.
 
+## Skill Metadata Limits
+
+Every `SKILL.md` must have a non-empty string `description` in its YAML frontmatter. Keep it within **1024 Unicode characters**. As an additional repository compatibility rule, also keep it within **1024 UTF-8 bytes**; Chinese characters typically occupy multiple bytes, so character count and byte count are different limits. This byte limit is our conservative policy, not a claim that every agent platform uses the same counting method.
+
+Count the **parsed YAML string**, including whitespace and line breaks retained by YAML, rather than the raw `description:` line or the entire frontmatter. Moving text into a multiline YAML block does not bypass the limit.
+
+The description should explain what the skill does and when to use it. Put detailed rules, examples, checklists, and reference paths in the Markdown body or `references/`. When shortening a description, preserve its essential trigger scenarios and scope; do not remove the corresponding instructions from the body.
+
+Before delivering skill changes or distributing an update, run the repository-wide check from the repository root:
+
+```bash
+python3 scripts/check_skill_descriptions.py
+```
+
+The checker requires Python 3 and PyYAML (`python3 -m pip install PyYAML` if missing). It scans every `SKILL.md` under `skills/`, reports the file and both lengths for an oversized description, and exits nonzero for invalid metadata or either limit being exceeded. An optional directory argument checks another skills source or installed copy:
+
+```bash
+python3 scripts/check_skill_descriptions.py /path/to/project/.agents/skills
+```
+
+Edit the source under `skills/`, synchronize the affected generated copies, and rerun the check. Validate the complete set rather than only the skill edited most recently. This command checks description metadata only; it does not replace full skill validation or behavioral review.
+
 ## Notes
 
 - Keep `SKILL.md` files concise and procedural.

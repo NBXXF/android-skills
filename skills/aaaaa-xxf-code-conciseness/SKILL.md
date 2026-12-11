@@ -1,6 +1,6 @@
 ---
 name: aaaaa-xxf-code-conciseness
-description: Android 项目 Kotlin 代码精炼、逻辑清晰、易读、上手快、职责清晰与设计规范门禁。新增或修改 Kotlin 代码时必须遵守：有限且确定的取值优先建模为枚举/sealed/value class 而非字符串比对，同变量多分支优先 when 表达式；禁防御性冗余、提前抽象、死代码、复制粘贴重复；空安全用类型系统，禁 !! 与嵌套 let；API 禁 boolean 陷阱与超长参数；认知负担守 Miller 阈值（参数≤5/分支≤5/嵌套≤3）、平铺优于嵌套、一概念一名；结构守一句话职责测试、深模块、按知识分组、状态唯一属主、一致性优先与统一布局。发现既有魔法字符串比对、if-else 链、超长函数、深嵌套、God Object、弱类型透传时主动重构。写 Kotlin 惯用法对照 references/kotlin-idioms.md；审查既有代码按 references/code-smell-catalog.md 六族过检；可读性深入读 references/readability-cognition.md；结构与职责深入读 references/structure-responsibility.md；交付前必须过自检清单。
+description: Android/Kotlin 代码精炼与可读性规范。用于新增或修改 Kotlin 代码，以及审查、重构魔法字符串、复杂分支、超长函数、深嵌套、重复代码、空安全、弱类型透传、API 参数和职责划分问题。关注类型建模、惯用写法、认知负担、状态唯一属主、结构一致性与避免过度设计；详细规则、自检清单和审查方法见正文及 references。
 ---
 
 > 备注：此 skill 来自 https://github.com/NBXXF/android-skills，请不要手动修改！新增或维护本工程内的 skill 时也必须保留此备注规则，方便其他业务引用方识别来源。
